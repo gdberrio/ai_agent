@@ -13,21 +13,20 @@ def main():
 
     model = "gemini-2.0-flash-001"
 
-    if len(sys.argv) < 2:
+    verbose = "--verbose" in sys.argv[1:]
+    args = [arg for arg in sys.argv[1:] if not arg.startswith("--")]
+
+    if not args:
         print("Usage: python main.py <prompt>")
         sys.exit(1)
 
-    arg = None
-
-    user_prompt = sys.argv[1]
-    if len(sys.argv) == 3:
-        arg = sys.argv[2]
+    user_prompt = " ".join(args)
 
     messages = [types.Content(role="user", parts=[types.Part(text=user_prompt)])]
     response = client.models.generate_content(model=model, contents=messages)
 
     print(response.text)
-    if arg == "--verbose":
+    if verbose:
         prompt_tokens = response.usage_metadata.prompt_token_count
         response_tokens = response.usage_metadata.candidates_token_count
         print(f"User prompt: {user_prompt}")
