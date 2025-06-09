@@ -1,4 +1,5 @@
 import os
+import sys
 
 from dotenv import load_dotenv
 from google import genai
@@ -7,10 +8,14 @@ load_dotenv()
 api_key = os.environ.get("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key)
 
-contents = "Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum."
 model = "gemini-2.0-flash-001"
 
-response = client.models.generate_content(model=model, contents=contents)
+if len(sys.argv) >= 2:
+    contents = sys.argv[1]
+    response = client.models.generate_content(model=model, contents=contents)
+else:
+    print("Usage: python main.py <prompt>")
+    sys.exit(1)
 
 print(response.text)
 prompt_tokens = response.usage_metadata.prompt_token_count
