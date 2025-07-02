@@ -20,12 +20,17 @@ def get_files_info(working_directory, directory=None):
     if  not abs_path_full_path.startswith(abs_path):
         return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
 
-    contents_dir = os.listdir(abs_path_full_path)
+    try:
 
-    return_string = ""
-    for item in contents_dir:
-        file_size = os.path.getsize(os.path.join(full_path, item))
-        is_dir = os.path.isdir(os.path.join(full_path, item))
-        return_string += f"- {item}: file_size={file_size} bytes, is_dir={is_dir}\n"
+        contents_dir = os.listdir(abs_path_full_path)
+
+        return_string = ""
+        for item in contents_dir:
+            file_size = os.path.getsize(os.path.join(full_path, item))
+            is_dir = os.path.isdir(os.path.join(full_path, item))
+            return_string += f"- {item}: file_size={file_size} bytes, is_dir={is_dir}\n"
+
+    except Exception as e:
+        return f"Error: {e}"
 
     return return_string
