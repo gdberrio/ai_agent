@@ -2,7 +2,7 @@
 
 import unittest
 
-from calculator.pkg.calculator import Calculator
+from pkg.calculator import Calculator
 
 
 class TestCalculator(unittest.TestCase):
