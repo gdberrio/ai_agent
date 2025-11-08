@@ -4,7 +4,8 @@ import sys
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-from functions.get_files_info import schema_get_files_info
+from call_function import available_functions, call_function
+
 
 def main():
     load_dotenv()
@@ -17,17 +18,14 @@ def main():
     When a user asks a question or makes a request, make a function call plan. You can perform the following operations:
 
     - List files and directories
+    - Read file contents
+    - Execute Python files with optional arguments
+    - Write or overwrite files
 
     All paths you provide should be relative to the working directory. You do not need to specify the working directory in your function calls as it is automatically injected for security reasons.
     """
 
     model = "gemini-2.0-flash-001"
-
-    available_functions = types.Tool(
-        function_declarations=[
-            schema_get_files_info,
-        ]
-    )
 
     verbose = "--verbose" in sys.argv[1:]
     args = [arg for arg in sys.argv[1:] if not arg.startswith("--")]
@@ -44,6 +42,11 @@ def main():
     if response.function_calls:
         for function_call_part in response.function_calls:
             print(f"Calling function: {function_call_part.name}({function_call_part.args})")
+            function_call_result = call_function(function_call_part, verbose=verbose)
+            if not function_call_result.parts[0].function_response.response:
+                raise NameError('Function call failed')
+            elif verbose:
+                print(f"-> {function_call_result.parts[0].function_response.response}")
     print(f"Response: {response.text}")
     if verbose:
         prompt_tokens = response.usage_metadata.prompt_token_count
